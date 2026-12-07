@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.morthen.resourceconfigapi.client.ui.Themes;
 
+import java.math.BigDecimal;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
@@ -24,6 +25,10 @@ public class ThemedSlider extends AbstractSliderButton {
     private final DoubleFunction<Component> formatter;
     private DoubleConsumer responder;
 
+    // the value given to setRealValue, returned unchanged until the user moves the slider
+    private double exactValue;
+    private boolean exact;
+
     /**
      * @param step the value snaps to multiples of it starting at {@code min}, 0 for no snapping
      * @param formatter creates the text shown on the slider from the current value
@@ -37,14 +42,36 @@ public class ThemedSlider extends AbstractSliderButton {
         this.updateMessage();
     }
 
+    /**
+     * @return the value set with {@link #setRealValue}, or the value at the position of the knob
+     *         snapped to the step once the user moved the slider
+     */
     public double getRealValue() {
+        if (this.exact) return this.exactValue;
+
         double value = Mth.lerp(this.value, this.min, this.max);
-        if (this.step > 0) value = this.min + Math.round((value - this.min) / this.step) * this.step;
+        if (this.step > 0) value = this.snap(value);
         return Mth.clamp(value, this.min, this.max);
     }
 
+    /**
+     * Calculated with decimals, {@code min + steps * step} with doubles returns values like
+     * 0.30000000000000004 instead of 0.3 for a step of 0.1.
+     */
+    private double snap(double value) {
+        long steps = Math.round((value - this.min) / this.step);
+        return BigDecimal.valueOf(this.step).multiply(BigDecimal.valueOf(steps)).add(BigDecimal.valueOf(this.min)).doubleValue();
+    }
+
+    /**
+     * Sets the value without calling the responder. A value between two steps is kept as it is,
+     * it only snaps to the step when the user moves the slider.
+     */
     public void setRealValue(double value) {
-        this.setValue(this.max > this.min ? (value - this.min) / (this.max - this.min) : 0);
+        this.exactValue = Mth.clamp(value, this.min, this.max);
+        this.exact = true;
+        this.value = this.max > this.min ? (this.exactValue - this.min) / (this.max - this.min) : 0;
+        this.updateMessage();
     }
 
     /** Called with the new value whenever the user moves the slider. */
@@ -59,6 +86,8 @@ public class ThemedSlider extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
+        // only called when the user moved the knob, from here on the value comes from its position
+        this.exact = false;
         if (this.responder != null) this.responder.accept(this.getRealValue());
     }
 

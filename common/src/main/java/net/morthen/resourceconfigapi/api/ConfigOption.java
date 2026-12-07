@@ -24,7 +24,7 @@ public interface ConfigOption<T> {
     /**
      * Sets the value of the field. Numbers are converted to the type of the field and clamped
      * to the {@link #range()}. The file is not written, call {@link ConfigFile#save()} for that.
-     * @throws IllegalArgumentException if the value is null or can't be converted to the field type
+     * @throws IllegalArgumentException if the value is null, NaN, infinite or can't be converted to the field type
      */
     void set(T value);
 

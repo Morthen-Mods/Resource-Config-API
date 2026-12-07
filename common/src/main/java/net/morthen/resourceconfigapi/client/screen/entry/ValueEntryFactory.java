@@ -18,8 +18,8 @@ public final class ValueEntryFactory {
     private static final NumberType LONG = new NumberType(false, Long::parseLong, Math::round);
     private static final NumberType SHORT = new NumberType(false, Short::parseShort, value -> (short) Math.round(value));
     private static final NumberType BYTE = new NumberType(false, Byte::parseByte, value -> (byte) Math.round(value));
-    private static final NumberType DOUBLE = new NumberType(true, Double::parseDouble, value -> value);
-    private static final NumberType FLOAT = new NumberType(true, Float::parseFloat, value -> (float) value);
+    private static final NumberType DOUBLE = new NumberType(true, text -> requireFinite(Double.parseDouble(text)), value -> value);
+    private static final NumberType FLOAT = new NumberType(true, text -> requireFinite(Float.parseFloat(text)), value -> (float) value);
 
     private static final Map<Class<?>, NumberType> NUMBER_TYPES = Map.ofEntries(
             Map.entry(int.class, INT), Map.entry(Integer.class, INT),
@@ -31,6 +31,12 @@ public final class ValueEntryFactory {
     );
 
     private ValueEntryFactory() {}
+
+    /** "NaN", "Infinity" and numbers like 1e999 can be parsed, but options don't accept them, so they are invalid input. */
+    private static Number requireFinite(Number number) {
+        if (!Double.isFinite(number.doubleValue())) throw new NumberFormatException("Not a finite number: " + number);
+        return number;
+    }
 
     /**
      * Options without category come first and get no header,

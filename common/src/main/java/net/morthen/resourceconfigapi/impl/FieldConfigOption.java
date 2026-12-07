@@ -114,18 +114,37 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
         }
 
         try {
-            return ModConfigFile.GSON.fromJson(element, this.field.getType());
+            Object value = ModConfigFile.GSON.fromJson(element, this.field.getType());
+            // gson reads NaN and infinity from strings like "NaN" or numbers like 1e999, but refuses to write them
+            return isFinite(value) ? value : null;
         } catch (RuntimeException e) {
             return null;
         }
     }
 
+    /** @return false for NaN and infinity, they can't be stored in json */
+    private static boolean isFinite(Object value) {
+        if (value instanceof Double number) return Double.isFinite(number);
+        if (value instanceof Float number) return Float.isFinite(number);
+        return true;
+    }
+
     /**
      * Converts the value into the boxed field type, numbers are converted between each other.
-     * @throws IllegalArgumentException if the value is null or can't be converted
+     * @throws IllegalArgumentException if the value is null, not finite or can't be converted
      */
     Object convert(Object value) {
         if (value == null) throw new IllegalArgumentException("Config entry " + this.key() + " can't be set to null");
+
+        // the converted value is checked as well, a large double becomes infinity as float
+        Object converted = this.convertType(value);
+        if (!isFinite(value) || !isFinite(converted)) {
+            throw new IllegalArgumentException("Config entry " + this.key() + " can't be set to " + value + ", the value has to be finite");
+        }
+        return converted;
+    }
+
+    private Object convertType(Object value) {
         // rgb colors only use the lower 24 bits, an alpha channel would never match the stored value
         if (this.colorMode == ColorMode.RGB && value instanceof Integer color) return color & 0xFFFFFF;
         if (this.boxedType.isInstance(value)) return value;

@@ -152,7 +152,24 @@ public final class ModConfigFile implements ConfigFile {
             return GSON.fromJson(reader, JsonObject.class);
         } catch (IOException | JsonParseException e) {
             ConfigConstants.LOGGER.error("Failed to read config {}, falling back to defaults", this.path, e);
-            return null;
+        }
+
+        // moved after the reader is closed, an open file can't be moved on every system
+        this.backupCorruptFile();
+        return null;
+    }
+
+    /**
+     * Moves a file that couldn't be read to {@code <fileName>.json.bak}. The next save writes the
+     * defaults, without the backup a single typo in the file would cost the user all of their settings.
+     */
+    private void backupCorruptFile() {
+        Path backup = this.path.resolveSibling(this.path.getFileName() + ".bak");
+        try {
+            Files.move(this.path, backup, StandardCopyOption.REPLACE_EXISTING);
+            ConfigConstants.LOGGER.warn("The corrupt config was kept as {}", backup);
+        } catch (IOException e) {
+            ConfigConstants.LOGGER.error("Failed to back up the corrupt config {}", this.path, e);
         }
     }
 
