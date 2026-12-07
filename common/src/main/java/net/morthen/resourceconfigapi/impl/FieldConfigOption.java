@@ -74,9 +74,16 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
         }
 
         try {
-            return new Range(ranged.minValue(), ranged.maxValue());
+            Range range = new Range(ranged.minValue(), ranged.maxValue());
+            // found here with a clear message, clamping a value to such a range fails later
+            if (INTEGRAL_TYPES.contains(boxedType) && Math.ceil(range.min()) > Math.floor(range.max())) {
+                throw new IllegalArgumentException("there is no whole number between " + range.min() + " and " + range.max()
+                        + ", but the entry is of type " + field.getType().getSimpleName());
+            }
+            return range;
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid range on config entry " + field.getName() + ": " + e.getMessage(), e);
+            throw new IllegalArgumentException("Invalid range on config entry " + field.getDeclaringClass().getSimpleName()
+                    + "." + field.getName() + ": " + e.getMessage(), e);
         }
     }
 

@@ -12,8 +12,11 @@ import java.util.*;
 /** Holds the registered configs, use {@link ConfigRegistry} instead. */
 public final class ConfigManager {
     private static final Map<Identifier, ConfigFile> CONFIGS = new LinkedHashMap<>();
-    private static final Collection<ConfigFile> CONFIGS_VIEW = Collections.unmodifiableCollection(CONFIGS.values());
-    private static final List<String> REGISTERED_MODS = new ArrayList<>();
+
+    // Immutable snapshots that are replaced on every registration. Forge and NeoForge construct mods
+    // in parallel, so a reader must never iterate a collection another mod is registering into.
+    private static volatile List<ConfigFile> configs = List.of();
+    private static volatile List<String> registeredMods = List.of();
 
     private ConfigManager() {}
 
@@ -23,8 +26,6 @@ public final class ConfigManager {
             throw new IllegalArgumentException("Cannot register '" + clazz.getName() + "', it isn't annotated with @Config");
         }
 
-        if (!REGISTERED_MODS.contains(modId)) REGISTERED_MODS.add(modId);
-
         Identifier id = ModConfigFile.createId(modId, config);
         if (CONFIGS.containsKey(id)) {
             throw new IllegalStateException("A config is already registered as " + id
@@ -33,6 +34,9 @@ public final class ConfigManager {
 
         ModConfigFile file = new ModConfigFile(clazz, config, modId, ConfigServices.PLATFORM.getConfigDir());
         CONFIGS.put(id, file);
+        configs = List.copyOf(CONFIGS.values());
+        // derived from the configs, so a mod is only listed once one of its configs was registered successfully
+        registeredMods = configs.stream().map(ConfigFile::modId).distinct().toList();
         ConfigConstants.LOGGER.debug("Registered config {}", id);
 
         return file;
@@ -42,11 +46,13 @@ public final class ConfigManager {
         return Optional.ofNullable(CONFIGS.get(id));
     }
 
+    /** @return an unmodifiable snapshot of all configs in registration order */
     public static Collection<ConfigFile> getAll() {
-        return CONFIGS_VIEW;
+        return configs;
     }
 
+    /** @return an unmodifiable snapshot of the mods with at least one config, in the order of their first config */
     public static List<String> getRegisteredMods() {
-        return REGISTERED_MODS;
+        return registeredMods;
     }
 }

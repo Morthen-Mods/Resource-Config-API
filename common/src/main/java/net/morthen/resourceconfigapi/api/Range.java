@@ -9,6 +9,7 @@ import net.morthen.resourceconfigapi.api.annotation.RangedEntry;
 public record Range(double min, double max) {
 
     public Range {
+        if (Double.isNaN(min) || Double.isNaN(max)) throw new IllegalArgumentException("min and max can't be NaN");
         if (min > max) throw new IllegalArgumentException("min " + min + " is greater than max " + max);
     }
 

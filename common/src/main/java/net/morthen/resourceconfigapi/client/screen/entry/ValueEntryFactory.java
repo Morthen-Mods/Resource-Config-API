@@ -70,9 +70,11 @@ public final class ValueEntryFactory {
 
         NumberType number = NUMBER_TYPES.get(type);
         if (number != null) {
-            // a percentage is always a slider, other ranges only if the slider can reach their values
+            // a percentage is always a slider, other ranges only if the slider can reach their values,
+            // a range that is open to one side has no positions a slider could show
             Range range = option.range().orElse(null);
-            if (range != null && (option.percentage() || SliderValueEntry.fits(range, number.decimal()))) {
+            boolean finite = range != null && Double.isFinite(range.max() - range.min());
+            if (finite && (option.percentage() || SliderValueEntry.fits(range, number.decimal()))) {
                 return new SliderValueEntry<>(option, range, number.decimal(), number.converter());
             }
             return new TextValueEntry<>(option, number.parser(), 100, true);

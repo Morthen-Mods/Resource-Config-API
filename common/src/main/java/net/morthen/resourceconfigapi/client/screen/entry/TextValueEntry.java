@@ -40,8 +40,9 @@ public class TextValueEntry<T> extends ValueListEntry<T> {
         this.addChild(this.editBox);
     }
 
-    /** Whole numbers without decimals, 1000 instead of 1000.0. */
+    /** Whole numbers without decimals, 1000 instead of 1000.0. A range can be open to one side. */
     private static String formatBound(double bound) {
+        if (Double.isInfinite(bound)) return bound > 0 ? "\u221E" : "-\u221E";
         return BigDecimal.valueOf(bound).stripTrailingZeros().toPlainString();
     }
 

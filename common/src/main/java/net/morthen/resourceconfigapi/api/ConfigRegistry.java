@@ -30,7 +30,7 @@ public final class ConfigRegistry {
         return ConfigManager.get(id);
     }
 
-    /** @return all configs in registration order */
+    /** @return all configs in registration order, unmodifiable and not updated by later registrations */
     public static Collection<ConfigFile> getAll() {
         return ConfigManager.getAll();
     }
@@ -45,6 +45,10 @@ public final class ConfigRegistry {
         return getConfigs(modId).stream().filter(config -> config.type() == type).toList();
     }
 
+    /**
+     * @return the ids of the mods that registered at least one config, in the order of their first config,
+     *         unmodifiable and not updated by later registrations
+     */
     public static List<String> getRegisteredMods() {
         return ConfigManager.getRegisteredMods();
     }

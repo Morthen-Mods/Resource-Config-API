@@ -129,6 +129,15 @@ public class ThemedDropdown<T> extends AbstractButton implements PopupWidget {
 
     private void ensureVisible(int index) {
         this.scrollOffset = Math.clamp(this.scrollOffset, index - this.visibleRows() + 1, index);
+        this.clampScroll();
+    }
+
+    /**
+     * Keeps the last visible row inside the options. The number of visible rows depends on the room around
+     * the button, it can be larger than it was when the offset was set, after a resize or in another position.
+     */
+    private void clampScroll() {
+        this.scrollOffset = Math.clamp(this.scrollOffset, 0, Math.max(0, this.options.size() - this.visibleRows()));
     }
 
     // --------------------------------------------------------------------------------------------
@@ -201,8 +210,8 @@ public class ThemedDropdown<T> extends AbstractButton implements PopupWidget {
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (this.isOverMenu(x, y)) {
-            this.scrollOffset = Math.clamp(this.scrollOffset - (int) Math.signum(scrollY), 0,
-                    this.options.size() - this.visibleRows());
+            this.scrollOffset -= (int) Math.signum(scrollY);
+            this.clampScroll();
             return true;
         }
 
@@ -229,6 +238,7 @@ public class ThemedDropdown<T> extends AbstractButton implements PopupWidget {
 
     @Override
     public void extractPopup(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        this.clampScroll();
         int left = this.getX(), right = this.getRight();
         int top = this.getMenuTop(), bottom = top + this.getMenuHeight();
 
