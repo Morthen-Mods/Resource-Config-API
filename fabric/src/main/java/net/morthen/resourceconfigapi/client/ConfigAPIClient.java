@@ -17,6 +17,8 @@ public class ConfigAPIClient implements ClientModInitializer {
         ThemeSettings.load();
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
                 Identifier.fromNamespaceAndPath(ConfigConstants.MOD_ID, "themes"), new ThemeLoader());
+        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
+                Identifier.fromNamespaceAndPath(ConfigConstants.MOD_ID, "translation_check"), new TranslationCheck());
         ClientPlayNetworking.registerGlobalReceiver(ConfigSyncPayload.TYPE, (payload, context) -> ClientConfigSync.onReceive(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientConfigSync.onDisconnect());
     }

@@ -19,5 +19,6 @@ public class ForgeClientHandler {
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new ThemeLoader());
+        event.registerReloadListener(new TranslationCheck());
     }
 }

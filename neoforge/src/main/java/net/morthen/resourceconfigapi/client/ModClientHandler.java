@@ -35,5 +35,6 @@ public class ModClientHandler {
     @SubscribeEvent
     public static void registerReloadListeners(AddClientReloadListenersEvent event) {
         event.addListener(ConfigConstants.of("themes"), new ThemeLoader());
+        event.addListener(ConfigConstants.of("translation_check"), new TranslationCheck());
     }
 }

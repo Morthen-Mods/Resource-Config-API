@@ -77,7 +77,8 @@ public class ConfigScreen extends Screen {
                 .style(ThemedButton.Style.PRIMARY).build());
 
         List<String> themes = List.copyOf(Themes.ids());
-        this.themeDropdown = this.addRenderableWidget(new ThemedDropdown<>(themes, themes.indexOf(Themes.currentId())));
+        // only added for input here, it is drawn after the tab bar below, whose background would cover it
+        this.themeDropdown = this.addWidget(new ThemedDropdown<>(themes, themes.indexOf(Themes.currentId())));
         this.themeDropdown.setDisplayName(id -> Component.translatableWithFallback("config.resourceconfigapi.screen.theme." + id, id));
         this.themeDropdown.setOnSelect(id -> {
             ThemeSettings.select(id);
@@ -90,6 +91,8 @@ public class ConfigScreen extends Screen {
             this.tabBar = this.addRenderableWidget(new ThemedTabBar(this.manager, this.tabs, this.width));
             this.tabBar.selectTab(Math.min(this.selectedTab, this.tabs.size() - 1), false);
         }
+        // drawn after the tab bar, but it stays before it in the children, so it still gets the clicks first
+        this.addRenderableOnly(this.themeDropdown);
 
         this.repositionElements();
     }

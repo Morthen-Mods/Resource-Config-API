@@ -1,5 +1,6 @@
 {
   "config.resourceconfigapi.screen.theme": "Tema",
+  "config.resourceconfigapi.screen.theme.high_contrast": "Yüksek Kontrast",
   "config.resourceconfigapi.screen.theme.modern": "Modern",
   "config.resourceconfigapi.screen.theme.vanilla": "Vanilla",
   "config.resourceconfigapi.screen.save": "Kaydet",

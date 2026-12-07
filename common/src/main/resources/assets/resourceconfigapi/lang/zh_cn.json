@@ -1,5 +1,6 @@
 {
   "config.resourceconfigapi.screen.theme": "主题",
+  "config.resourceconfigapi.screen.theme.high_contrast": "高对比度",
   "config.resourceconfigapi.screen.theme.modern": "现代",
   "config.resourceconfigapi.screen.theme.vanilla": "原版",
   "config.resourceconfigapi.screen.save": "保存",

@@ -22,8 +22,10 @@
 - adding a rewritten config screen with a sidebar of config files, search, undo / reset and a discard confirmation
   - ranged numbers are shown as sliders, booleans as toggles, enums as dropdowns
   - options needing a game or world restart are marked with an icon and tooltip
-- adding selectable UI themes (`Vanilla` and `Modern`) that can be added or changed by resource packs via `assets/resourceconfigapi/themes/<id>.json`
+- adding selectable UI themes (`Vanilla`, `Modern` and `High Contrast`) that can be added or changed by resource packs via `assets/resourceconfigapi/themes/<id>.json`
   - the selected theme is remembered between launches
+- adding a check in the development environment that logs missing config translations in `en_us` as json, ready to copy into the lang file
+  - required are the labels of config files, categories and options, the tooltips are listed separately as optional
 - adding syncing of `COMMON` configs from the server to clients on join
   - operators can edit `COMMON` configs in-game, the server applies, saves and broadcasts the changes; other players see them read-only
   - the server values are only kept in memory on the client and reset on disconnect
