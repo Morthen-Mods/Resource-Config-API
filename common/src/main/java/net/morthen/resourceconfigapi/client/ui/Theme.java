@@ -69,6 +69,7 @@ public class Theme {
     public int invalid = 0xFFFF5555;
     public int toggleOn = 0xFF55AA55;
     public int toggleOff = 0xFF555555;
+    public int toggleBorder = 0xFF4A4A4A;
     public int sliderFill = 0x8055AA55;
     public int knob = 0xFFC6C6C6;
     public int knobHovered = 0xFFE2E2E2;

@@ -1,0 +1,54 @@
+{
+  "cornerRadius": 0,
+
+  "panel": "#FF000000",
+  "panelBorder": "#FFFFFFFF",
+  "card": "#FF000000",
+  "cardHovered": "#FF2A2A2A",
+  "selected": "#FF3A3A3A",
+  "divider": "#FFFFFFFF",
+  "header": "#FF000000",
+
+  "popup": "#FF000000",
+  "popupBorder": "#FFFFFFFF",
+
+  "control": "#FF000000",
+  "controlHovered": "#FF000000",
+  "controlDisabled": "#FF000000",
+  "controlBorder": "#FFFFFFFF",
+  "controlBorderHovered": "#FFFFFF00",
+  "controlBorderFocused": "#FF00FFFF",
+  "controlBorderDisabled": "#FF808080",
+
+  "button": "#FF000000",
+  "buttonHovered": "#FF2A2A2A",
+  "buttonDisabled": "#FF000000",
+  "buttonPrimary": "#FF006400",
+  "buttonPrimaryHovered": "#FF008000",
+  "buttonDanger": "#FF8B0000",
+  "buttonDangerHovered": "#FFB00000",
+  "buttonBorder": "#FFFFFFFF",
+  "buttonHighlight": "#00000000",
+  "buttonShadow": "#00000000",
+
+  "accent": "#FFFFFF00",
+  "changed": "#FF00FFFF",
+  "invalid": "#FFFF4040",
+  "toggleOn": "#FF00A000",
+  "toggleOff": "#FF000000",
+  "toggleBorder": "#FFFFFFFF",
+  "sliderFill": "#FF006400",
+  "knob": "#FFFFFFFF",
+  "knobHovered": "#FFFFFF00",
+
+  "text": "#FFFFFFFF",
+  "textHighlighted": "#FFFFFF00",
+  "textMuted": "#FFD0D0D0",
+  "textDisabled": "#FF8C8C8C",
+
+  "scrollbarTrack": "#FF404040",
+  "scrollbarThumb": "#FFFFFFFF",
+  "scrollbarThumbHovered": "#FFFFFF00",
+
+  "tooltipStyle": "resourceconfigapi:high_contrast"
+}

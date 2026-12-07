@@ -63,7 +63,7 @@ public class ThemedToggle extends AbstractButton {
         if (!this.active) track = ARGB.greyscale(track);
 
         // Track
-        Themes.get().fillRounded(graphics, left, top, right, bottom, this.isHovered() && this.active ? Themes.get().controlBorderHovered : 0xFF4A4A4A);
+        Themes.get().fillRounded(graphics, left, top, right, bottom, this.isHovered() && this.active ? Themes.get().controlBorderHovered : Themes.get().toggleBorder);
         Themes.get().fillInner(graphics, left, top, right, bottom, track);
         int inset = Themes.get().innerInset(left, top, right, bottom);
         graphics.fill(left + 1 + inset, top + 1, right - 1 - inset, top + 2, 0x30000000);
