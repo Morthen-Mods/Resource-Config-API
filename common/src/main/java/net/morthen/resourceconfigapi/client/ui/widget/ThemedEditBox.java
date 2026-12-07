@@ -15,7 +15,9 @@ import java.util.function.Predicate;
  */
 public class ThemedEditBox extends EditBox {
     private boolean error;
-    private int textColor = Themes.get().text;
+    // only used after setTextColor was called, otherwise the text has the color of the current theme
+    private int textColor;
+    private boolean customTextColor;
     private Predicate<String> filter = _ -> true;
 
     public ThemedEditBox(Font font, int width, int height, Component narration) {
@@ -41,7 +43,15 @@ public class ThemedEditBox extends EditBox {
 
     public void setError(boolean error) {
         this.error = error;
-        super.setTextColor(error ? Themes.get().invalid : this.textColor);
+        super.setTextColor(this.currentTextColor());
+    }
+
+    /** Read from the theme on every use, so the box follows a theme that is switched while it is shown. */
+    private int currentTextColor() {
+        // vanilla only grays out the text of non editable boxes, disabled ones should look the same
+        if (!this.isActive()) return Themes.get().textDisabled;
+        if (this.error) return Themes.get().invalid;
+        return this.customTextColor ? this.textColor : Themes.get().text;
     }
 
     public boolean hasError() {
@@ -51,7 +61,8 @@ public class ThemedEditBox extends EditBox {
     @Override
     public void setTextColor(int textColor) {
         this.textColor = textColor;
-        if (!this.error) super.setTextColor(textColor);
+        this.customTextColor = true;
+        super.setTextColor(this.currentTextColor());
     }
 
     // The vanilla sprite is only drawn while isBordered() returns true, the text position still uses
@@ -73,8 +84,7 @@ public class ThemedEditBox extends EditBox {
                     this.isHovered(), this.isFocused(), this.isActive(), this.error ? Themes.get().invalid : 0);
         }
 
-        // vanilla only grays out the text of non editable boxes, disabled ones should look the same
-        super.setTextColor(!this.isActive() ? Themes.get().textDisabled : this.error ? Themes.get().invalid : this.textColor);
+        super.setTextColor(this.currentTextColor());
         super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
     }
 }

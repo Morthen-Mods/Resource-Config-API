@@ -3,6 +3,7 @@ package net.morthen.resourceconfigapi.client.screen.entry;
 import net.morthen.resourceconfigapi.api.ColorMode;
 import net.morthen.resourceconfigapi.api.ConfigFile;
 import net.morthen.resourceconfigapi.api.ConfigOption;
+import net.morthen.resourceconfigapi.api.Range;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,9 +70,12 @@ public final class ValueEntryFactory {
 
         NumberType number = NUMBER_TYPES.get(type);
         if (number != null) {
-            return option.range()
-                    .<ValueListEntry<?>>map(range -> new SliderValueEntry<>(option, range, number.decimal(), number.converter()))
-                    .orElseGet(() -> new TextValueEntry<>(option, number.parser(), 100, true));
+            // a percentage is always a slider, other ranges only if the slider can reach their values
+            Range range = option.range().orElse(null);
+            if (range != null && (option.percentage() || SliderValueEntry.fits(range, number.decimal()))) {
+                return new SliderValueEntry<>(option, range, number.decimal(), number.converter());
+            }
+            return new TextValueEntry<>(option, number.parser(), 100, true);
         }
 
         return new ValueListEntry.Unsupported(option);

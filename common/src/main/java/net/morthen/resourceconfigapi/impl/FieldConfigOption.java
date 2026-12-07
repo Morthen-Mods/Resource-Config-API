@@ -23,6 +23,7 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
     private final Class<?> boxedType;
     private final String category;
     private final Range range;
+    private final boolean percentage;
     private final ColorMode colorMode;
     private final RestartRequirement restartRequirement;
     private final String translationKey;
@@ -34,6 +35,7 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
         this.boxedType = MethodType.methodType(field.getType()).wrap().returnType();
         this.category = entry.category();
         this.range = createRange(field, this.boxedType);
+        this.percentage = this.range != null && field.getAnnotation(RangedEntry.class).percentage();
         this.colorMode = createColorMode(field, this.boxedType);
         this.restartRequirement = entry.needsGameRestart() ? RestartRequirement.GAME
                 : entry.needsWorldRestart() ? RestartRequirement.WORLD
@@ -276,6 +278,11 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
     }
 
     @Override
+    public boolean percentage() {
+        return this.percentage;
+    }
+
+    @Override
     public RestartRequirement restartRequirement() {
         return this.restartRequirement;
     }
@@ -293,6 +300,11 @@ final class FieldConfigOption<T> implements ConfigOption<T> {
     @Override
     public String tooltipKey() {
         return this.translationKey + ".tooltip";
+    }
+
+    @Override
+    public String valueKey(Enum<?> value) {
+        return this.translationKey + ".value." + value.name().toLowerCase(Locale.ROOT);
     }
 
     @Override

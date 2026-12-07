@@ -73,6 +73,22 @@ public class TestmodConstants {
         @ConfigEntry(category = "category_one", translation = "shared_option")
         public static Boolean testSharedTwo = false;
 
+        @ConfigEntry(category = "ranges")
+        @RangedEntry(minValue = 0, maxValue = 1, percentage = true)
+        public static float testPercentage = 0.8f;
+
+        @ConfigEntry(category = "ranges")
+        @RangedEntry(minValue = 50, maxValue = 250, percentage = true)
+        public static int testPercentageInteger = 100;
+
+        @ConfigEntry(category = "ranges")
+        @RangedEntry(minValue = 0, maxValue = 10000)
+        public static int testLargeRange = 500;
+
+        @ConfigEntry(category = "ranges")
+        @RangedEntry(minValue = 0, maxValue = 0.05)
+        public static double testSmallRange = 0.01;
+
         @ConfigEntry(category = "colors")
         @ColorEntry
         public static int testColor = 0xFF8800;

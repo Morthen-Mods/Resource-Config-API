@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.morthen.resourceconfigapi.api.ConfigOption;
 import net.morthen.resourceconfigapi.api.RestartRequirement;
+import net.morthen.resourceconfigapi.client.ui.Theme;
 import net.morthen.resourceconfigapi.client.ui.Themes;
 import net.morthen.resourceconfigapi.client.ui.UiUtil;
 import net.morthen.resourceconfigapi.client.ui.widget.ThemedIconButton;
@@ -50,6 +51,8 @@ public abstract class ValueListEntry<T> extends ValueListRow {
     private int labelRight;
     private boolean labelTrimmed;
     private boolean editable = true;
+    // the theme the tooltips of the widgets were created for
+    private Theme tooltipTheme;
 
     @SuppressWarnings("unchecked")
     protected ValueListEntry(ConfigOption<?> option) {
@@ -72,8 +75,15 @@ public abstract class ValueListEntry<T> extends ValueListRow {
         };
 
         this.undoButton = new ThemedIconButton(18, UNDO_SPRITE, UNDO_HIGHLIGHTED_SPRITE, 16, UNDO, _ -> this.undo());
-        this.undoButton.setTooltip(Themes.get().tooltip(UNDO));
         this.addChild(this.undoButton);
+    }
+
+    /**
+     * Sets the tooltips of the widgets. Tooltips are created in the style of a theme, the entries stay
+     * the same while the screen is open, so this is called again whenever the theme changed.
+     */
+    protected void updateTooltips(Theme theme) {
+        this.undoButton.setTooltip(theme.tooltip(UNDO));
     }
 
     /** @return the widget used to edit the value, or null if the value can't be edited in the ui */
@@ -138,6 +148,11 @@ public abstract class ValueListEntry<T> extends ValueListRow {
         int cardLeft = this.getX(), cardTop = this.getY() + 1;
         int cardRight = this.getX() + this.getWidth(), cardBottom = this.getY() + this.getHeight() - 1;
         boolean changed = this.isChanged();
+
+        if (this.tooltipTheme != Themes.get()) {
+            this.tooltipTheme = Themes.get();
+            this.updateTooltips(this.tooltipTheme);
+        }
 
         Themes.get().fillRounded(graphics, cardLeft, cardTop, cardRight, cardBottom, hovered ? Themes.get().cardHovered : Themes.get().card);
 

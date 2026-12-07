@@ -32,6 +32,9 @@ public interface ConfigOption<T> {
 
     Optional<Range> range();
 
+    /** @return true if the config screen shows the value as percentage of its {@link #range()}, false without a range */
+    boolean percentage();
+
     RestartRequirement restartRequirement();
 
     /** @return the color mode, {@link ColorMode#NONE} if the option isn't a color */
@@ -40,4 +43,11 @@ public interface ConfigOption<T> {
     String labelKey();
 
     String tooltipKey();
+
+    /**
+     * Translation key for the name of an enum constant of this option, the config screen shows
+     * {@code toString()} of the constant if it isn't translated.
+     * @return the {@link #labelKey()} with {@code .value.{name}} instead of {@code .label}, the name of the constant in lowercase
+     */
+    String valueKey(Enum<?> value);
 }

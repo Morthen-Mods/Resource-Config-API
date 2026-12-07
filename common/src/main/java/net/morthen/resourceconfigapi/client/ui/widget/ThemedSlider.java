@@ -2,6 +2,7 @@ package net.morthen.resourceconfigapi.client.ui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.morthen.resourceconfigapi.client.ui.Themes;
@@ -72,6 +73,20 @@ public class ThemedSlider extends AbstractSliderButton {
         this.exact = true;
         this.value = this.max > this.min ? (this.exactValue - this.min) / (this.max - this.min) : 0;
         this.updateMessage();
+    }
+
+    /**
+     * The arrow keys move the value by exactly one step. Vanilla moves the knob by one pixel,
+     * which skips values as soon as the slider has more steps than pixels.
+     */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (this.canChangeValue && this.step > 0 && this.max > this.min && (event.isLeft() || event.isRight())) {
+            double next = this.snap(this.getRealValue() + (event.isLeft() ? -this.step : this.step));
+            this.setValue((Mth.clamp(next, this.min, this.max) - this.min) / (this.max - this.min));
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     /** Called with the new value whenever the user moves the slider. */

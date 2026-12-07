@@ -14,7 +14,9 @@ import java.lang.annotation.Target;
  * Translation keys of an option:
  * <ul>
  *     <li>{@code config.{modId}.{fileName}.{category}.{fieldName}.label}</li>
- *     <li>{@code config.{modId}.{fileName}.{category}.{fieldName}.tooltip}</li>
+ *     <li>{@code config.{modId}.{fileName}.{category}.{fieldName}.tooltip}, optional</li>
+ *     <li>{@code config.{modId}.{fileName}.{category}.{fieldName}.value.{constant}} for every constant of an enum
+ *         option with its name in lowercase, optional, the constant itself is shown without it</li>
  * </ul>
  * The category part is left out for options without category.
  */

@@ -75,6 +75,11 @@ public class ConfigListWidget extends ThemedObjectList<ConfigListWidget.Entry> {
             return this.rows.stream().anyMatch(ValueListRow::isChanged);
         }
 
+        /** @return true if a row holds input that can't be saved */
+        public boolean hasInvalidValues() {
+            return this.rows.stream().anyMatch(row -> !row.isValid());
+        }
+
         /**
          * Writes the valid changes of the rows into the options, the file isn't saved yet.
          * @return the keys of the changed options
@@ -109,11 +114,12 @@ public class ConfigListWidget extends ThemedObjectList<ConfigListWidget.Entry> {
                 Themes.get().fillRounded(graphics, left, top, right, bottom, Themes.get().cardHovered);
             }
 
-            // dot for configs with unsaved changes
+            // dot for configs with unsaved changes, in the invalid color if one of them can't be saved
             int textRight = right - 6;
             if (this.hasChanges()) {
                 int dotY = UiUtil.centerY(top, bottom, 4);
-                Themes.get().fillRounded(graphics, right - 9, dotY, right - 5, dotY + 4, Themes.get().changed);
+                int dotColor = this.hasInvalidValues() ? Themes.get().invalid : Themes.get().changed;
+                Themes.get().fillRounded(graphics, right - 9, dotY, right - 5, dotY + 4, dotColor);
                 textRight -= 8;
             }
 

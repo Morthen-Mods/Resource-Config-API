@@ -21,8 +21,8 @@ import java.util.*;
  * so they can be copied into {@code assets/<modId>/lang/en_us.json}.
  * <p>
  * Required are the labels of the config files, their categories and their options, the screen shows
- * the raw key otherwise. The tooltips of the config files and options are optional, they are only shown
- * when they exist, so they are logged in a second block.
+ * the raw key otherwise. The tooltips of the config files and options and the names of enum constants
+ * are optional, the screen works without them, so they are logged in a second block.
  */
 public class TranslationCheck implements ResourceManagerReloadListener {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -48,7 +48,7 @@ public class TranslationCheck implements ResourceManagerReloadListener {
                         modId, missingRequired.size(), Language.DEFAULT, modId, Language.DEFAULT, GSON.toJson(missingRequired));
             }
             if (!missingOptional.isEmpty()) {
-                ConfigConstants.LOGGER.info("Mod {} is missing {} optional config translations (tooltips) in {}, they can be added to assets/{}/lang/{}.json:\n{}",
+                ConfigConstants.LOGGER.info("Mod {} is missing {} optional config translations (tooltips and enum values) in {}, they can be added to assets/{}/lang/{}.json:\n{}",
                         modId, missingOptional.size(), Language.DEFAULT, modId, Language.DEFAULT, GSON.toJson(missingOptional));
             }
         }
@@ -65,6 +65,11 @@ public class TranslationCheck implements ResourceManagerReloadListener {
             for (ConfigOption<?> option : config.options()) {
                 required.add(option.labelKey());
                 optional.add(option.tooltipKey());
+                if (option.type().isEnum()) {
+                    for (Object constant : option.type().getEnumConstants()) {
+                        optional.add(option.valueKey((Enum<?>) constant));
+                    }
+                }
             }
         }
     }
@@ -80,10 +85,12 @@ public class TranslationCheck implements ResourceManagerReloadListener {
 
     /**
      * Readable name from the part of the key before {@code .label} or {@code .tooltip},
-     * {@code config.mod.file.maxHeight.label} becomes "Max Height".
+     * {@code config.mod.file.maxHeight.label} becomes "Max Height". The keys of enum constants end
+     * with the name of the constant, {@code config.mod.file.corner.value.top_left} becomes "Top Left".
      */
     private static String placeholder(String key) {
-        String name = key.substring(0, key.lastIndexOf('.'));
+        boolean suffixed = key.endsWith(".label") || key.endsWith(".tooltip");
+        String name = suffixed ? key.substring(0, key.lastIndexOf('.')) : key;
         name = name.substring(name.lastIndexOf('.') + 1);
 
         StringBuilder result = new StringBuilder();

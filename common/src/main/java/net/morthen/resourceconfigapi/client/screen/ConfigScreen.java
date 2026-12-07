@@ -25,7 +25,10 @@ import java.util.stream.Stream;
 
 /** Config screen of a mod with a tab per config type, the footer holds reset, cancel and save. */
 public class ConfigScreen extends Screen {
+    private static final Component TAB_CLIENT = Component.translatable("config.resourceconfigapi.screen.tab.client");
+    private static final Component TAB_COMMON = Component.translatable("config.resourceconfigapi.screen.tab.common");
     private static final Component SAVE = Component.translatable("config.resourceconfigapi.screen.save");
+    private static final Component SAVE_INVALID = Component.translatable("config.resourceconfigapi.screen.save.invalid");
     private static final Component THEME = Component.translatable("config.resourceconfigapi.screen.theme");
     private static final Component RESET = Component.translatable("config.resourceconfigapi.screen.reset");
     private static final Component RESET_TOOLTIP = Component.translatable("config.resourceconfigapi.screen.reset.tooltip");
@@ -52,15 +55,17 @@ public class ConfigScreen extends Screen {
     private ThemedButton resetButton;
     private ThemedButton cancelButton;
     private ThemedButton saveButton;
+    // true while the save button shows the tooltip about invalid values
+    private boolean saveBlocked;
     private ThemedDropdown<String> themeDropdown;
 
     public ConfigScreen(Screen parent, String modId) {
-        super(Component.literal("Config Screen - " + modId));
+        super(Component.translatable("config.resourceconfigapi.screen.title", modId));
         this.parent = parent;
         this.modId = modId;
 
-        this.addTab(Component.literal("Client"), ConfigType.CLIENT);
-        this.addTab(Component.literal("Common"), ConfigType.COMMON);
+        this.addTab(TAB_CLIENT, ConfigType.CLIENT);
+        this.addTab(TAB_COMMON, ConfigType.COMMON);
     }
 
     @Override
@@ -75,6 +80,7 @@ public class ConfigScreen extends Screen {
                 .build());
         this.saveButton = this.addRenderableWidget(ThemedButton.builder(SAVE, _ -> this.saveAndClose())
                 .style(ThemedButton.Style.PRIMARY).build());
+        this.saveBlocked = false;
 
         List<String> themes = List.copyOf(Themes.ids());
         // only added for input here, it is drawn after the tab bar below, whose background would cover it
@@ -165,7 +171,14 @@ public class ConfigScreen extends Screen {
         return this.entries().anyMatch(ConfigListWidget.Entry::hasChanges);
     }
 
+    /** Invalid input can't be written, saving is blocked until it is corrected or undone. */
+    private boolean hasInvalidValues() {
+        return this.entries().anyMatch(ConfigListWidget.Entry::hasInvalidValues);
+    }
+
     private void saveAndClose() {
+        if (this.hasInvalidValues()) return;
+
         for (ConfigTab tab : this.tabs) {
             if (!tab.isEditable()) continue;
 
@@ -255,7 +268,12 @@ public class ConfigScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         ConfigTab tab = this.getCurrentTab();
         boolean changes = this.hasChanges();
-        this.saveButton.active = changes;
+        boolean invalid = this.hasInvalidValues();
+        this.saveButton.active = changes && !invalid;
+        if (invalid != this.saveBlocked) {
+            this.saveBlocked = invalid;
+            this.saveButton.setTooltip(invalid ? Themes.get().tooltip(SAVE_INVALID) : null);
+        }
         this.cancelButton.setMessage(changes ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_DONE);
         this.resetButton.active = tab != null && tab.isEditable();
 
