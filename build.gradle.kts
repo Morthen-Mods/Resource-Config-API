@@ -1,7 +1,7 @@
 plugins {
     id("java")
     id("idea")
-    id("net.morthen.gradle.multiloader") version "0.2.3"
+    id("net.morthen.gradle.multiloader") version "0.3.0"
 
     id("net.fabricmc.fabric-loom") version "1.19.3" apply false
     id("net.minecraftforge.gradle") version "7.0.40" apply false
@@ -12,19 +12,6 @@ plugins {
 multiloaderSettings {
     withTestmod()
 
-    // Forge 1.20.1 (legacy FML) needs to know which output directory belongs to which mod. Without the mod ids
-    // ForgeGradle passes main and testmod as one mod, FML then only reads the mods.toml of the testmod and fails
-    // with "mods.toml missing metadata for modid resourceconfigapi". Each entry is doubled, FML wants two per mod.
-    val forgeOutputs = project(":forge").layout.buildDirectory.dir("sourcesSets")
-    val modId = providers.gradleProperty("mod_id").get()
-    runs.matching { it.name.startsWith("testmod") }.configureEach {
-        val main = forgeOutputs.get().dir("main").asFile.absolutePath
-        val testmod = forgeOutputs.get().dir("testmod").asFile.absolutePath
-        environment("MOD_CLASSES", listOf(
-            "$modId%%$main", "$modId%%$main",
-            "${modId}_testmod%%$testmod", "${modId}_testmod%%$testmod"
-        ).joinToString(File.pathSeparator))
-    }
     // Game directories of all runs live in common/runs
     commonRunDirectory = true
 
