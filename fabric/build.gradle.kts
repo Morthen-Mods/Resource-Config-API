@@ -9,5 +9,5 @@ multiloader {
 }
 
 dependencies {
-    implementation("com.terraformersmc:modmenu:18.0.2")
+    implementation("com.terraformersmc:modmenu:18.0.0")
 }
