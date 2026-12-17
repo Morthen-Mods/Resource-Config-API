@@ -1,7 +1,7 @@
 plugins {
     id("java")
     id("idea")
-    id("net.morthen.gradle.multiloader") version "0.2.3"
+    id("net.morthen.gradle.multiloader") version "0.3.0"
 
     id("net.fabricmc.fabric-loom") version "1.19.3" apply false
     id("net.minecraftforge.gradle") version "7.0.40" apply false
